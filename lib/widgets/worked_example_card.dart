@@ -21,31 +21,31 @@ class _WorkedExampleCardState extends State<WorkedExampleCard> {
   int get _totalSteps => widget.example.steps.length;
   bool get _allVisible => _visibleSteps >= _totalSteps;
 
-  Color _tagColor(AppPalette palette, String tag) {
+  ({Color fg, Color tint}) _tagColors(AppPalette palette, String tag) {
     final low = tag.toLowerCase();
     if (low.contains('user') || low.contains('l7') || low.contains('app')) {
-      return palette.accent;
+      return (fg: palette.accentText, tint: palette.accent);
     }
     if (low.contains('kernel') ||
         low.contains('l3') ||
         low.contains('l4') ||
         low.contains('syscall') ||
         low.contains('system call')) {
-      return palette.warning;
+      return (fg: palette.warningText, tint: palette.warning);
     }
     if (low.contains('hardware') ||
         low.contains('l1') ||
         low.contains('l2') ||
         low.contains('verif') ||
         low.contains('resolv')) {
-      return palette.success;
+      return (fg: palette.successText, tint: palette.success);
     }
     if (low.contains('contain') ||
         low.contains('alert') ||
         low.contains('error')) {
-      return palette.danger;
+      return (fg: palette.dangerText, tint: palette.danger);
     }
-    return palette.accent;
+    return (fg: palette.accentText, tint: palette.accent);
   }
 
   @override
@@ -92,11 +92,17 @@ class _WorkedExampleCardState extends State<WorkedExampleCard> {
           ),
           const SizedBox(height: AppSpacing.md),
           for (int i = 0; i < stepsToShow.length; i++) ...[
-            _StepRow(
-              step: stepsToShow[i],
-              tagColor: stepsToShow[i].layerTag != null
-                  ? _tagColor(palette, stepsToShow[i].layerTag!)
-                  : palette.accent,
+            Builder(
+              builder: (context) {
+                final colors = stepsToShow[i].layerTag != null
+                    ? _tagColors(palette, stepsToShow[i].layerTag!)
+                    : (fg: palette.accentText, tint: palette.accent);
+                return _StepRow(
+                  step: stepsToShow[i],
+                  tagFg: colors.fg,
+                  tagTint: colors.tint,
+                );
+              },
             ),
             if (i < stepsToShow.length - 1)
               Padding(
@@ -145,10 +151,15 @@ class _WorkedExampleCardState extends State<WorkedExampleCard> {
 }
 
 class _StepRow extends StatelessWidget {
-  const _StepRow({required this.step, required this.tagColor});
+  const _StepRow({
+    required this.step,
+    required this.tagFg,
+    required this.tagTint,
+  });
 
   final WorkedExampleStep step;
-  final Color tagColor;
+  final Color tagFg;
+  final Color tagTint;
 
   @override
   Widget build(BuildContext context) {
@@ -162,16 +173,16 @@ class _StepRow extends StatelessWidget {
           height: 28,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: tagColor.withValues(alpha: 0.16),
+            color: tagTint.withValues(alpha: 0.16),
             borderRadius: BorderRadius.circular(AppRadius.tag),
-            border: Border.all(color: tagColor.withValues(alpha: 0.5)),
+            border: Border.all(color: tagTint.withValues(alpha: 0.5)),
           ),
           child: Text(
             '${step.stepNumber}',
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w700,
-              color: tagColor,
+              color: tagFg,
             ),
           ),
         ),
@@ -192,9 +203,9 @@ class _StepRow extends StatelessWidget {
                   if (step.layerTag != null)
                     StatusBadge(
                       label: step.layerTag!,
-                      foreground: tagColor,
-                      background: tagColor.withValues(alpha: 0.12),
-                      borderColor: tagColor.withValues(alpha: 0.35),
+                      foreground: tagFg,
+                      background: tagTint.withValues(alpha: 0.12),
+                      borderColor: tagTint.withValues(alpha: 0.35),
                     ),
                 ],
               ),

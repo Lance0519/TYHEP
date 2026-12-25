@@ -28,7 +28,7 @@ ThemeData buildAppTheme(AppPalette palette, Brightness brightness) {
     secondary: palette.accent,
     onSecondary: isDark ? const Color(0xFF0D1117) : Colors.white,
     error: palette.danger,
-    onError: Colors.white,
+    onError: isDark ? const Color(0xFF0D1117) : Colors.white,
     surface: palette.surface,
     onSurface: palette.textPrimary,
     surfaceContainerHighest: palette.surfaceElevated,
@@ -180,7 +180,7 @@ ThemeData buildAppTheme(AppPalette palette, Brightness brightness) {
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         minimumSize: const Size(48, 48),
-        foregroundColor: palette.accent,
+        foregroundColor: palette.accentText,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.code),
         ),

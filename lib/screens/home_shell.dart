@@ -56,7 +56,7 @@ class _HomeShellState extends State<HomeShell> {
                 onTap: () => setState(() => _currentIndex = 1),
               ),
               _NavItem(
-                label: 'Cheat Sheet',
+                label: 'CLI',
                 icon: Icons.terminal_outlined,
                 activeIcon: Icons.terminal,
                 selected: _currentIndex == 2,
@@ -95,7 +95,7 @@ class _NavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final color = selected ? palette.accent : palette.textSecondary;
+    final color = selected ? palette.accentText : palette.textSecondary;
 
     return Expanded(
       child: InkWell(

@@ -26,9 +26,13 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.textPrimary,
     required this.textSecondary,
     required this.accent,
+    required this.accentText,
     required this.success,
+    required this.successText,
     required this.warning,
+    required this.warningText,
     required this.danger,
+    required this.dangerText,
   });
 
   final Color bg;
@@ -38,9 +42,13 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color textPrimary;
   final Color textSecondary;
   final Color accent;
+  final Color accentText;
   final Color success;
+  final Color successText;
   final Color warning;
+  final Color warningText;
   final Color danger;
+  final Color dangerText;
 
   static const AppPalette dark = AppPalette(
     bg: Color(0xFF0D1117),
@@ -50,9 +58,13 @@ class AppPalette extends ThemeExtension<AppPalette> {
     textPrimary: Color(0xFFF0F6FC),
     textSecondary: Color(0xFF8B949E),
     accent: Color(0xFF2F81F7),
+    accentText: Color(0xFF58A6FF),
     success: Color(0xFF3FB950),
+    successText: Color(0xFF3FB950),
     warning: Color(0xFFD29922),
+    warningText: Color(0xFFD29922),
     danger: Color(0xFFF85149),
+    dangerText: Color(0xFFFF7B72),
   );
 
   static const AppPalette light = AppPalette(
@@ -63,9 +75,13 @@ class AppPalette extends ThemeExtension<AppPalette> {
     textPrimary: Color(0xFF1F2328),
     textSecondary: Color(0xFF57606A),
     accent: Color(0xFF0969DA),
+    accentText: Color(0xFF0550AE),
     success: Color(0xFF1A7F37),
+    successText: Color(0xFF116329),
     warning: Color(0xFF9A6700),
+    warningText: Color(0xFF7D4E00),
     danger: Color(0xFFCF222E),
+    dangerText: Color(0xFFA40E26),
   );
 
   @override
@@ -77,9 +93,13 @@ class AppPalette extends ThemeExtension<AppPalette> {
     Color? textPrimary,
     Color? textSecondary,
     Color? accent,
+    Color? accentText,
     Color? success,
+    Color? successText,
     Color? warning,
+    Color? warningText,
     Color? danger,
+    Color? dangerText,
   }) {
     return AppPalette(
       bg: bg ?? this.bg,
@@ -89,9 +109,13 @@ class AppPalette extends ThemeExtension<AppPalette> {
       textPrimary: textPrimary ?? this.textPrimary,
       textSecondary: textSecondary ?? this.textSecondary,
       accent: accent ?? this.accent,
+      accentText: accentText ?? this.accentText,
       success: success ?? this.success,
+      successText: successText ?? this.successText,
       warning: warning ?? this.warning,
+      warningText: warningText ?? this.warningText,
       danger: danger ?? this.danger,
+      dangerText: dangerText ?? this.dangerText,
     );
   }
 
@@ -106,9 +130,13 @@ class AppPalette extends ThemeExtension<AppPalette> {
       textPrimary: Color.lerp(textPrimary, other.textPrimary, t)!,
       textSecondary: Color.lerp(textSecondary, other.textSecondary, t)!,
       accent: Color.lerp(accent, other.accent, t)!,
+      accentText: Color.lerp(accentText, other.accentText, t)!,
       success: Color.lerp(success, other.success, t)!,
+      successText: Color.lerp(successText, other.successText, t)!,
       warning: Color.lerp(warning, other.warning, t)!,
+      warningText: Color.lerp(warningText, other.warningText, t)!,
       danger: Color.lerp(danger, other.danger, t)!,
+      dangerText: Color.lerp(dangerText, other.dangerText, t)!,
     );
   }
 }

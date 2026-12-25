@@ -45,6 +45,8 @@ class _LearnTabState extends State<LearnTab> {
     final palette = context.palette;
     final lessons = _filteredLessons(store.curriculum.lessons);
 
+    final isCompactWidth = MediaQuery.sizeOf(context).width < 360;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('NetOps Field Manual'),
@@ -52,13 +54,35 @@ class _LearnTabState extends State<LearnTab> {
           Padding(
             padding: const EdgeInsets.only(right: AppSpacing.md),
             child: Center(
-              child: StatusBadge(
-                label: 'OFFLINE',
-                foreground: palette.success,
-                background: palette.success.withValues(alpha: 0.12),
-                borderColor: palette.success.withValues(alpha: 0.35),
-                icon: Icons.offline_pin_outlined,
-              ),
+              child: isCompactWidth
+                  ? Tooltip(
+                      message: '100% Offline Ready',
+                      child: Container(
+                        width: 32,
+                        height: 28,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: palette.success.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(AppRadius.tag),
+                          border: Border.all(
+                            color: palette.success.withValues(alpha: 0.35),
+                            width: 1,
+                          ),
+                        ),
+                        child: Icon(
+                          Icons.offline_pin_outlined,
+                          size: 16,
+                          color: palette.successText,
+                        ),
+                      ),
+                    )
+                  : StatusBadge(
+                      label: 'OFFLINE',
+                      foreground: palette.successText,
+                      background: palette.success.withValues(alpha: 0.12),
+                      borderColor: palette.success.withValues(alpha: 0.35),
+                      icon: Icons.offline_pin_outlined,
+                    ),
             ),
           ),
         ],
@@ -70,21 +94,23 @@ class _LearnTabState extends State<LearnTab> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: AppSpacing.xs,
+                  runSpacing: 4,
                   children: [
-                    Expanded(
-                      child: Text(
-                        'Study Progress',
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
+                    Text(
+                      'Study Progress',
+                      style: Theme.of(context).textTheme.titleMedium,
                     ),
                     Text(
                       '${store.completedCount} of ${store.totalLessons} Lessons Completed',
                       style: Theme.of(context).textTheme.labelMedium?.copyWith(
                             color: store.completedCount == store.totalLessons &&
                                     store.totalLessons > 0
-                                ? palette.success
-                                : palette.accent,
+                                ? palette.successText
+                                : palette.accentText,
                           ),
                     ),
                   ],
@@ -212,7 +238,7 @@ class _TrackFilterChip extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Container(
-          constraints: const BoxConstraints(minHeight: 40),
+          constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.sm,
             vertical: AppSpacing.xs,
@@ -223,7 +249,7 @@ class _TrackFilterChip extends StatelessWidget {
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: selected ? palette.accent : palette.textSecondary,
+              color: selected ? palette.accentText : palette.textSecondary,
             ),
           ),
         ),
@@ -245,7 +271,15 @@ class _LessonCard extends StatelessWidget {
   final QuizAttemptRecord? bestAttempt;
   final VoidCallback onTap;
 
-  Color _statusColor(AppPalette palette) {
+  Color _statusFg(AppPalette palette) {
+    return switch (status) {
+      LessonStatus.completed => palette.successText,
+      LessonStatus.inProgress => palette.warningText,
+      LessonStatus.notStarted => palette.textSecondary,
+    };
+  }
+
+  Color _statusTint(AppPalette palette) {
     return switch (status) {
       LessonStatus.completed => palette.success,
       LessonStatus.inProgress => palette.warning,
@@ -264,7 +298,8 @@ class _LessonCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final statusColor = _statusColor(palette);
+    final statusFg = _statusFg(palette);
+    final statusTint = _statusTint(palette);
 
     return FlatCard(
       onTap: onTap,
@@ -278,23 +313,23 @@ class _LessonCard extends StatelessWidget {
             children: [
               StatusBadge(
                 label: '${lesson.trackId.shortLabel} · ${lesson.order}',
-                foreground: palette.accent,
+                foreground: palette.accentText,
                 background: palette.accent.withValues(alpha: 0.12),
                 borderColor: palette.accent.withValues(alpha: 0.3),
               ),
               StatusBadge(
                 label: status.label,
-                foreground: statusColor,
-                background: statusColor.withValues(alpha: 0.12),
-                borderColor: statusColor.withValues(alpha: 0.3),
+                foreground: statusFg,
+                background: statusTint.withValues(alpha: 0.12),
+                borderColor: statusTint.withValues(alpha: 0.3),
                 icon: _statusIcon(),
               ),
               if (bestAttempt != null)
                 StatusBadge(
                   label: 'Quiz ${bestAttempt!.score}/${bestAttempt!.total}',
                   foreground: bestAttempt!.percentage >= 80
-                      ? palette.success
-                      : palette.warning,
+                      ? palette.successText
+                      : palette.warningText,
                   background: (bestAttempt!.percentage >= 80
                           ? palette.success
                           : palette.warning)
@@ -319,28 +354,46 @@ class _LessonCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           Row(
             children: [
-              Icon(
-                Icons.schedule_outlined,
-                size: 14,
-                color: palette.textSecondary,
+              Expanded(
+                child: Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.schedule_outlined,
+                          size: 14,
+                          color: palette.textSecondary,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          '${lesson.estimatedMinutes} min read',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.quiz_outlined,
+                          size: 14,
+                          color: palette.textSecondary,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          '${lesson.quiz.length} questions',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(width: 4),
-              Text(
-                '${lesson.estimatedMinutes} min read',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Icon(
-                Icons.quiz_outlined,
-                size: 14,
-                color: palette.textSecondary,
-              ),
-              const SizedBox(width: 4),
-              Text(
-                '${lesson.quiz.length} questions',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              const Spacer(),
+              const SizedBox(width: AppSpacing.xs),
               Icon(
                 Icons.chevron_right,
                 size: 18,

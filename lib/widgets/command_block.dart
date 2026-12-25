@@ -7,6 +7,7 @@ import '../models/content.dart';
 import '../theme/app_theme.dart';
 import '../theme/app_tokens.dart';
 import 'flat_card.dart';
+import 'inline_code_text.dart';
 import 'status_badge.dart';
 
 class CommandBlock extends StatefulWidget {
@@ -26,38 +27,54 @@ class CommandBlock extends StatefulWidget {
 }
 
 class _CommandBlockState extends State<CommandBlock> {
-  bool _copied = false;
-  Timer? _resetTimer;
+  bool _copiedCommand = false;
+  bool _copiedExample = false;
+  Timer? _commandTimer;
+  Timer? _exampleTimer;
 
   @override
   void dispose() {
-    _resetTimer?.cancel();
+    _commandTimer?.cancel();
+    _exampleTimer?.cancel();
     super.dispose();
   }
 
-  Future<void> _copyToClipboard(String value) async {
+  Future<void> _copyCommand(String value) async {
     await Clipboard.setData(ClipboardData(text: value));
     if (!mounted) return;
-    _resetTimer?.cancel();
-    setState(() => _copied = true);
-    _resetTimer = Timer(const Duration(milliseconds: 1800), () {
-      if (mounted) setState(() => _copied = false);
+    _commandTimer?.cancel();
+    setState(() => _copiedCommand = true);
+    _commandTimer = Timer(const Duration(milliseconds: 1800), () {
+      if (mounted) setState(() => _copiedCommand = false);
     });
   }
 
-  Color _platformColor(AppPalette palette) {
+  Future<void> _copyExample(String value) async {
+    await Clipboard.setData(ClipboardData(text: value));
+    if (!mounted) return;
+    _exampleTimer?.cancel();
+    setState(() => _copiedExample = true);
+    _exampleTimer = Timer(const Duration(milliseconds: 1800), () {
+      if (mounted) setState(() => _copiedExample = false);
+    });
+  }
+
+  ({Color fg, Color tint}) _platformColors(AppPalette palette) {
     return switch (widget.command.platform) {
-      OsPlatform.windows => palette.accent,
-      OsPlatform.linux => palette.warning,
-      OsPlatform.macos => palette.textPrimary,
-      OsPlatform.crossPlatform => palette.success,
+      OsPlatform.windows => (fg: palette.accentText, tint: palette.accent),
+      OsPlatform.linux => (fg: palette.warningText, tint: palette.warning),
+      OsPlatform.macos => (fg: palette.textPrimary, tint: palette.textPrimary),
+      OsPlatform.crossPlatform => (
+          fg: palette.successText,
+          tint: palette.success,
+        ),
     };
   }
 
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final platformColor = _platformColor(palette);
+    final platformColors = _platformColors(palette);
 
     return FlatCard(
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -73,24 +90,38 @@ class _CommandBlockState extends State<CommandBlock> {
                   children: [
                     StatusBadge(
                       label: widget.command.platform.label,
-                      foreground: platformColor,
-                      background: platformColor.withValues(alpha: 0.12),
-                      borderColor: platformColor.withValues(alpha: 0.35),
+                      foreground: platformColors.fg,
+                      background: platformColors.tint.withValues(alpha: 0.12),
+                      borderColor: platformColors.tint.withValues(alpha: 0.35),
                     ),
                     StatusBadge(label: widget.command.category.label),
                   ],
                 ),
               ),
               IconButton(
+                onPressed: () => _copyCommand(widget.command.command),
+                tooltip: _copiedCommand ? 'Command copied' : 'Copy command',
+                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                icon: Icon(
+                  _copiedCommand
+                      ? Icons.check
+                      : Icons.content_copy_outlined,
+                  size: 18,
+                  color: _copiedCommand
+                      ? palette.successText
+                      : palette.textSecondary,
+                ),
+              ),
+              IconButton(
                 onPressed: widget.onToggleBookmark,
                 tooltip: widget.isBookmarked ? 'Remove bookmark' : 'Bookmark',
-                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
                 icon: Icon(
                   widget.isBookmarked
                       ? Icons.bookmark
                       : Icons.bookmark_border_outlined,
                   color: widget.isBookmarked
-                      ? palette.warning
+                      ? palette.warningText
                       : palette.textSecondary,
                 ),
               ),
@@ -108,38 +139,14 @@ class _CommandBlockState extends State<CommandBlock> {
               borderRadius: BorderRadius.circular(AppRadius.code),
               border: Border.all(color: palette.border),
             ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: SelectableText(
-                    widget.command.command,
-                    style: monoTextStyle(
-                      palette,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: palette.textPrimary,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.xs),
-                TextButton.icon(
-                  onPressed: () => _copyToClipboard(widget.command.exampleUsage),
-                  style: TextButton.styleFrom(
-                    minimumSize: const Size(48, 44),
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    foregroundColor:
-                        _copied ? palette.success : palette.accent,
-                  ),
-                  icon: Icon(
-                    _copied ? Icons.check : Icons.content_copy_outlined,
-                    size: 16,
-                  ),
-                  label: Text(
-                    _copied ? 'Copied' : 'Copy',
-                    style: const TextStyle(fontSize: 12),
-                  ),
-                ),
-              ],
+            child: SelectableText(
+              widget.command.command,
+              style: monoTextStyle(
+                palette,
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: palette.textPrimary,
+              ),
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -151,11 +158,34 @@ class _CommandBlockState extends State<CommandBlock> {
                 ),
           ),
           const SizedBox(height: AppSpacing.xs),
-          Text(
-            'EXAMPLE',
-            style: Theme.of(context).textTheme.labelSmall,
+          Row(
+            children: [
+              Text(
+                'EXAMPLE',
+                style: Theme.of(context).textTheme.labelSmall,
+              ),
+              const Spacer(),
+              TextButton.icon(
+                onPressed: () => _copyExample(widget.command.exampleUsage),
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(44, 44),
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  foregroundColor: _copiedExample
+                      ? palette.successText
+                      : palette.accentText,
+                ),
+                icon: Icon(
+                  _copiedExample ? Icons.check : Icons.content_copy_outlined,
+                  size: 16,
+                ),
+                label: Text(
+                  _copiedExample ? 'Copied' : 'Copy',
+                  style: const TextStyle(fontSize: 12),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 4),
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(
@@ -181,14 +211,17 @@ class _CommandBlockState extends State<CommandBlock> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.info_outline,
-                  size: 14,
-                  color: palette.textSecondary,
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Icon(
+                    Icons.info_outline,
+                    size: 14,
+                    color: palette.textSecondary,
+                  ),
                 ),
                 const SizedBox(width: 6),
                 Expanded(
-                  child: Text(
+                  child: InlineCodeText(
                     widget.command.notes!,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           height: 1.4,

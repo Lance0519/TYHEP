@@ -85,10 +85,11 @@ class _QuizScreenState extends State<QuizScreen> {
       final pct = total == 0 ? 0 : ((_correctCount / total) * 100).round();
       final passed = pct >= 80;
       final toneColor = passed ? palette.success : palette.warning;
+      final toneTextColor = passed ? palette.successText : palette.warningText;
 
       return Scaffold(
         appBar: AppBar(title: const Text('Quiz Results')),
-        body: Padding(
+        body: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Column(
             children: [
@@ -102,14 +103,14 @@ class _QuizScreenState extends State<QuizScreen> {
                           ? Icons.verified_outlined
                           : Icons.school_outlined,
                       size: 40,
-                      color: toneColor,
+                      color: toneTextColor,
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     Text(
                       '$pct%',
                       style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                             fontSize: 40,
-                            color: toneColor,
+                            color: toneTextColor,
                           ),
                     ),
                     const SizedBox(height: AppSpacing.xs),
@@ -146,15 +147,27 @@ class _QuizScreenState extends State<QuizScreen> {
                   Expanded(
                     child: OutlinedButton.icon(
                       onPressed: _retry,
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                      ),
                       icon: const Icon(Icons.replay, size: 18),
-                      label: const Text('Retry Quiz'),
+                      label: const FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text('Retry', maxLines: 1),
+                      ),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: FilledButton(
                       onPressed: () => Navigator.of(context).pop(),
-                      child: const Text('Done'),
+                      style: FilledButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                      ),
+                      child: const FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text('Done', maxLines: 1),
+                      ),
                     ),
                   ),
                 ],
@@ -179,16 +192,19 @@ class _QuizScreenState extends State<QuizScreen> {
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.md),
         children: [
-          Row(
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.xs,
+            runSpacing: 4,
             children: [
               Text(
                 'Question ${_currentIndex + 1} of ${widget.questions.length}',
                 style: Theme.of(context).textTheme.labelMedium,
               ),
-              const Spacer(),
               StatusBadge(
                 label: 'Score $_correctCount',
-                foreground: palette.accent,
+                foreground: palette.accentText,
                 background: palette.accent.withValues(alpha: 0.12),
               ),
             ],
@@ -236,8 +252,8 @@ class _QuizScreenState extends State<QuizScreen> {
                             : Icons.error_outline,
                         size: 18,
                         color: _selectedOption == question.correctIndex
-                            ? palette.success
-                            : palette.danger,
+                            ? palette.successText
+                            : palette.dangerText,
                       ),
                       const SizedBox(width: AppSpacing.xs),
                       Text(
@@ -246,8 +262,8 @@ class _QuizScreenState extends State<QuizScreen> {
                             : 'Incorrect',
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
                               color: _selectedOption == question.correctIndex
-                                  ? palette.success
-                                  : palette.danger,
+                                  ? palette.successText
+                                  : palette.dangerText,
                             ),
                       ),
                     ],
@@ -308,16 +324,19 @@ class _OptionTile extends StatelessWidget {
     Color borderColor = palette.border;
     Color bgColor = palette.surface;
     Color badgeColor = palette.textSecondary;
+    Color badgeTint = palette.textSecondary;
 
     if (revealed) {
       if (isCorrectOption) {
         borderColor = palette.success;
         bgColor = palette.success.withValues(alpha: 0.12);
-        badgeColor = palette.success;
+        badgeColor = palette.successText;
+        badgeTint = palette.success;
       } else if (isSelected) {
         borderColor = palette.danger;
         bgColor = palette.danger.withValues(alpha: 0.12);
-        badgeColor = palette.danger;
+        badgeColor = palette.dangerText;
+        badgeTint = palette.danger;
       }
     }
 
@@ -338,9 +357,9 @@ class _OptionTile extends StatelessWidget {
               height: 28,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: badgeColor.withValues(alpha: 0.14),
+                color: badgeTint.withValues(alpha: 0.14),
                 borderRadius: BorderRadius.circular(AppRadius.tag),
-                border: Border.all(color: badgeColor.withValues(alpha: 0.4)),
+                border: Border.all(color: badgeTint.withValues(alpha: 0.4)),
               ),
               child: Text(
                 label,

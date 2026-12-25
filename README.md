@@ -3,8 +3,8 @@
 An **offline-first Android study and quick-reference app** for **IT Support / Helpdesk & Computer Networking internships**, aligned with CompTIA A+ and Network+ (N10-009).
 
 - **100% Offline:** All lessons, quiz banks, worked troubleshooting scenarios, and CLI references are bundled locally in `assets/data/curriculum.json`. No login, backend, telemetry, or internet access required.
-- **Native Android Performance:** Built with **Flutter 3.50 + Dart 3.14**, AOT-compiled native ARM64 machine code with Impeller rendering, R8 code/resource shrinking, split-per-ABI APKs, and local SQLite persistence (`sqflite`).
-- **Field-Manual Design:** Flat 1px bordered high-contrast OLED dark-first UI (`#0D1117` canvas) with light mode toggle, monospace CLI blocks, 1-tap Copy & Bookmark, and `>=48dp` touch targets.
+- **Native Android Performance:** Built with **Flutter 3.50.1 + Dart 3.14**, AOT-compiled native ARM64 machine code with Impeller rendering, dark launch splash (`#0D1117` incl. Android 12+ SplashScreen API), R8 code/resource shrinking, split-per-ABI APKs, and local SQLite persistence (`sqflite`).
+- **Field-Manual Design:** Flat 1px bordered high-contrast OLED dark-first UI (`#0D1117` canvas) with light mode toggle, monospace CLI reference blocks, 1-tap Copy & Bookmark, and `>=44dp` touch targets.
 
 ## Curriculum Coverage (16 Lessons · 80 Quiz Questions · 42 CLI Commands)
 
@@ -21,7 +21,7 @@ An **offline-first Android study and quick-reference app** for **IT Support / He
 flutter pub get
 flutter analyze
 flutter test
-flutter run -d windows   # Desktop preview (uses sqflite_common_ffi)
+flutter test   # Runs widget & SQLite tests using sqflite_common_ffi (dev dependency)
 flutter build apk --release --split-per-abi
 ```
 
@@ -34,7 +34,7 @@ This repo includes two GitHub Actions workflows:
 ### Publish Your First Release
 
 ```bash
-git remote add origin https://github.com/<your-username>/netops-field-manual.git
+git remote add origin https://github.com/Lance0519/TYHEP.git
 git push -u origin main
 git tag v1.0.0
 git push origin v1.0.0

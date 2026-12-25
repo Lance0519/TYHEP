@@ -114,7 +114,7 @@ class QuizTab extends StatelessWidget {
                           );
                         },
                         style: OutlinedButton.styleFrom(
-                          minimumSize: const Size(0, 40),
+                          minimumSize: const Size(44, 44),
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                         ),
                         child: Text('${track.id.shortLabel} Drill'),
@@ -193,15 +193,15 @@ class _QuizLessonRow extends StatelessWidget {
                   children: [
                     StatusBadge(
                       label: lesson.trackId.shortLabel,
-                      foreground: palette.accent,
+                      foreground: palette.accentText,
                       background: palette.accent.withValues(alpha: 0.12),
                     ),
                     if (best != null)
                       StatusBadge(
                         label: 'Best ${best!.score}/${best!.total} (${best!.percentage}%)',
                         foreground: best!.percentage >= 80
-                            ? palette.success
-                            : palette.warning,
+                            ? palette.successText
+                            : palette.warningText,
                         background: (best!.percentage >= 80
                                 ? palette.success
                                 : palette.warning)
@@ -225,7 +225,7 @@ class _QuizLessonRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
-          Icon(Icons.play_arrow_outlined, color: palette.accent),
+          Icon(Icons.play_arrow_outlined, color: palette.accentText),
         ],
       ),
     );

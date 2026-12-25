@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/content.dart';
 import '../theme/app_tokens.dart';
+import 'inline_code_text.dart';
 
 class ComparisonTable extends StatelessWidget {
   const ComparisonTable({super.key, required this.table});
@@ -11,6 +12,7 @@ class ComparisonTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    final colCount = table.headers.length;
 
     return Container(
       decoration: BoxDecoration(
@@ -19,68 +21,118 @@ class ComparisonTable extends StatelessWidget {
         border: Border.all(color: palette.border, width: 1),
       ),
       clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (table.title != null)
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
-                vertical: AppSpacing.sm,
-              ),
-              decoration: BoxDecoration(
-                color: palette.surfaceElevated,
-                border: Border(
-                  bottom: BorderSide(color: palette.border, width: 1),
-                ),
-              ),
-              child: Text(
-                table.title!,
-                style: Theme.of(context).textTheme.titleSmall,
-              ),
-            ),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: DataTable(
-              headingRowHeight: 42,
-              dataRowMinHeight: 44,
-              dataRowMaxHeight: 84,
-              columnSpacing: 20,
-              horizontalMargin: 14,
-              dividerThickness: 1,
-              headingRowColor: WidgetStateProperty.all(
-                palette.surfaceElevated.withValues(alpha: 0.65),
-              ),
-              border: TableBorder(
-                horizontalInside: BorderSide(color: palette.border, width: 1),
-                verticalInside: BorderSide(
-                  color: palette.border.withValues(alpha: 0.55),
-                  width: 1,
-                ),
-              ),
-              columns: table.headers
-                  .map(
-                    (h) => DataColumn(
-                      label: Text(
-                        h,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: palette.textPrimary,
-                        ),
-                      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isNarrow = constraints.maxWidth < 400;
+          final minColWidth = isNarrow
+              ? (colCount >= 3 ? 132.0 : 148.0)
+              : 164.0;
+          final naturalWidth = minColWidth * colCount;
+          final needsScroll = naturalWidth > constraints.maxWidth;
+          final colWidth = needsScroll
+              ? minColWidth
+              : constraints.maxWidth / (colCount == 0 ? 1 : colCount);
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (table.title != null || needsScroll)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.sm,
+                  ),
+                  decoration: BoxDecoration(
+                    color: palette.surfaceElevated,
+                    border: Border(
+                      bottom: BorderSide(color: palette.border, width: 1),
                     ),
-                  )
-                  .toList(growable: false),
-              rows: table.rows
-                  .map(
-                    (row) => DataRow(
-                      cells: List.generate(table.headers.length, (i) {
-                        final text = i < row.length ? row[i] : '';
-                        return DataCell(
-                          ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 210),
+                  ),
+                  child: Row(
+                    children: [
+                      if (table.title != null)
+                        Expanded(
+                          child: Text(
+                            table.title!,
+                            style: Theme.of(context).textTheme.titleSmall,
+                          ),
+                        )
+                      else
+                        const Spacer(),
+                      if (needsScroll) ...[
+                        const SizedBox(width: AppSpacing.xs),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'Swipe',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: palette.accentText,
+                              ),
+                            ),
+                            const SizedBox(width: 2),
+                            Icon(
+                              Icons.arrow_forward,
+                              size: 12,
+                              color: palette.accentText,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Table(
+                  defaultColumnWidth: FixedColumnWidth(colWidth),
+                  defaultVerticalAlignment: TableCellVerticalAlignment.top,
+                  border: TableBorder(
+                    horizontalInside: BorderSide(
+                      color: palette.border,
+                      width: 1,
+                    ),
+                    verticalInside: BorderSide(
+                      color: palette.border.withValues(alpha: 0.55),
+                      width: 1,
+                    ),
+                  ),
+                  children: [
+                    TableRow(
+                      decoration: BoxDecoration(
+                        color: palette.surfaceElevated.withValues(alpha: 0.65),
+                      ),
+                      children: [
+                        for (final header in table.headers)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
                             child: Text(
+                              header,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: palette.textPrimary,
+                                height: 1.3,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    for (final row in table.rows)
+                      TableRow(
+                        children: List.generate(colCount, (i) {
+                          final text = i < row.length ? row[i] : '';
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
+                            child: InlineCodeText(
                               text,
                               style: TextStyle(
                                 fontSize: 13,
@@ -93,15 +145,15 @@ class ComparisonTable extends StatelessWidget {
                                 height: 1.35,
                               ),
                             ),
-                          ),
-                        );
-                      }),
-                    ),
-                  )
-                  .toList(growable: false),
-            ),
-          ),
-        ],
+                          );
+                        }),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

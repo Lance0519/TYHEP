@@ -20,7 +20,7 @@ class TrackProgressSummary {
 class AppStore extends ChangeNotifier {
   AppStore({
     required this.curriculum,
-    required AppDatabase database,
+    required AppStorage database,
     required Map<String, LessonProgressRecord> progress,
     required List<QuizAttemptRecord> attempts,
     required Set<String> bookmarks,
@@ -34,7 +34,7 @@ class AppStore extends ChangeNotifier {
   static const String quickReviewLessonId = 'quick-review';
 
   final CurriculumData curriculum;
-  final AppDatabase _db;
+  final AppStorage _db;
 
   Map<String, LessonProgressRecord> _progress;
   List<QuizAttemptRecord> _attempts;
@@ -47,7 +47,7 @@ class AppStore extends ChangeNotifier {
 
   static Future<AppStore> create({
     required CurriculumData curriculum,
-    required AppDatabase database,
+    required AppStorage database,
   }) async {
     final progress = await database.getAllLessonProgress();
     final attempts = await database.getAllQuizAttempts();
@@ -166,11 +166,11 @@ class AppStore extends ChangeNotifier {
 
   Future<void> setThemeMode(ThemeMode mode) async {
     if (_themeMode == mode) return;
-    _themeMode = mode;
     await _db.setPreference(
       themePreferenceKey,
       mode == ThemeMode.light ? 'light' : 'dark',
     );
+    _themeMode = mode;
     notifyListeners();
   }
 

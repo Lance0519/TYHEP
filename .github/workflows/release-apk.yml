@@ -30,7 +30,7 @@ jobs:
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: "3.50.x"
+          flutter-version: "3.50.1"
           channel: stable
           cache: true
 
@@ -51,29 +51,37 @@ jobs:
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
             echo "$KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
-            cat <<EOF > android/key.properties
-          storePassword=$KEYSTORE_PASSWORD
-          keyPassword=$KEY_PASSWORD
-          keyAlias=$KEY_ALIAS
-          storeFile=upload-keystore.jks
-          EOF
+            python3 - <<'PY'
+          import os
+
+          def esc(val: str) -> str:
+              return val.replace("\\", "\\\\")
+
+          with open("android/key.properties", "w", encoding="utf-8") as f:
+              f.write(f"storePassword={esc(os.environ['KEYSTORE_PASSWORD'])}\n")
+              f.write(f"keyPassword={esc(os.environ['KEY_PASSWORD'])}\n")
+              f.write(f"keyAlias={esc(os.environ['KEY_ALIAS'])}\n")
+              f.write("storeFile=upload-keystore.jks\n")
+          PY
             echo "Release keystore configured."
           else
             echo "No ANDROID_KEYSTORE_BASE64 secret set; falling back to debug signing."
           fi
 
       - name: Build split-per-ABI release APKs
-        run: flutter build apk --release --split-per-abi
-
-      - name: Build universal release APK
-        run: flutter build apk --release
-
-      - name: Prepare release artifacts & SHA-256 checksums
         run: |
           mkdir -p dist
+          flutter build apk --release --split-per-abi
           cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk dist/netops-field-manual-arm64-v8a.apk
           cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk dist/netops-field-manual-armeabi-v7a.apk
+
+      - name: Build universal release APK
+        run: |
+          flutter build apk --release
           cp build/app/outputs/flutter-apk/app-release.apk dist/netops-field-manual-universal.apk
+
+      - name: Generate SHA-256 checksums
+        run: |
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
           ls -lh dist
 
@@ -81,6 +89,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.tag_name || github.ref_name }}
+          target_commitish: ${{ github.sha }}
           generate_release_notes: true
           files: |
             dist/netops-field-manual-arm64-v8a.apk

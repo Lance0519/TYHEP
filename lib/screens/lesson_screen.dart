@@ -34,7 +34,7 @@ class LessonScreen extends StatelessWidget {
             child: Center(
               child: StatusBadge(
                 label: lesson.trackId.shortLabel,
-                foreground: palette.accent,
+                foreground: palette.accentText,
                 background: palette.accent.withValues(alpha: 0.12),
               ),
             ),
@@ -84,7 +84,7 @@ class LessonScreen extends StatelessWidget {
                 Text(
                   'WHY THIS MATTERS',
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: palette.accent,
+                        color: palette.accentText,
                       ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
@@ -114,7 +114,7 @@ class LessonScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    InlineCodeText(
                       item.term,
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
                             fontSize: 15,
@@ -175,56 +175,80 @@ class LessonScreen extends StatelessWidget {
               horizontal: AppSpacing.md,
               vertical: AppSpacing.sm,
             ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () => store.toggleLessonCompleted(lesson.id),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: isCompleted
-                          ? palette.success
-                          : palette.textPrimary,
-                      side: BorderSide(
-                        color: isCompleted ? palette.success : palette.border,
-                      ),
-                      backgroundColor: isCompleted
-                          ? palette.success.withValues(alpha: 0.1)
-                          : null,
-                    ),
-                    icon: Icon(
-                      isCompleted
-                          ? Icons.check_circle
-                          : Icons.check_circle_outline,
-                      size: 18,
-                    ),
-                    label: Text(
-                      isCompleted ? 'Completed' : 'Mark Complete',
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: FilledButton.icon(
-                    onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => QuizScreen(
-                            title: lesson.title,
-                            lessonId: lesson.id,
-                            questions: lesson.quiz,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final isCompactWidth = constraints.maxWidth < 330;
+                return Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => store.toggleLessonCompleted(lesson.id),
+                        style: OutlinedButton.styleFrom(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: isCompactWidth ? 10 : 14,
+                          ),
+                          foregroundColor: isCompleted
+                              ? palette.successText
+                              : palette.textPrimary,
+                          side: BorderSide(
+                            color:
+                                isCompleted ? palette.success : palette.border,
+                          ),
+                          backgroundColor: isCompleted
+                              ? palette.success.withValues(alpha: 0.1)
+                              : null,
+                        ),
+                        icon: Icon(
+                          isCompleted
+                              ? Icons.check_circle
+                              : Icons.check_circle_outline,
+                          size: 18,
+                        ),
+                        label: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            isCompleted
+                                ? (isCompactWidth ? 'Done' : 'Completed')
+                                : (isCompactWidth
+                                    ? 'Complete'
+                                    : 'Mark Complete'),
+                            maxLines: 1,
                           ),
                         ),
-                      );
-                    },
-                    icon: const Icon(Icons.quiz_outlined, size: 18),
-                    label: const Text(
-                      'Take Quiz',
-                      overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                  ),
-                ),
-              ],
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => QuizScreen(
+                                title: lesson.title,
+                                lessonId: lesson.id,
+                                questions: lesson.quiz,
+                              ),
+                            ),
+                          );
+                        },
+                        style: FilledButton.styleFrom(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: isCompactWidth ? 10 : 14,
+                          ),
+                        ),
+                        icon: const Icon(Icons.quiz_outlined, size: 18),
+                        label: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            isCompactWidth ? 'Quiz' : 'Take Quiz',
+                            maxLines: 1,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
           ),
         ),

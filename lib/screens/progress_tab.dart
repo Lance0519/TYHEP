@@ -28,7 +28,10 @@ class ProgressTab extends StatelessWidget {
             onPressed: () => Navigator.of(dialogContext).pop(true),
             style: FilledButton.styleFrom(
               backgroundColor: palette.danger,
-              foregroundColor: Colors.white,
+              foregroundColor:
+                  Theme.of(dialogContext).brightness == Brightness.dark
+                      ? const Color(0xFF0D1117)
+                      : Colors.white,
             ),
             child: const Text('Reset'),
           ),
@@ -214,7 +217,9 @@ class ProgressTab extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'All 16 lessons, 80 quiz questions, and 42 CLI commands are '
+                  'All ${store.curriculum.lessons.length} lessons, '
+                  '${store.curriculum.allQuizQuestions.length} quiz questions, and '
+                  '${store.curriculum.cheatsheet.length} CLI commands are '
                   'bundled locally. Zero accounts, zero telemetry, zero '
                   'network requests.',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -233,7 +238,7 @@ class ProgressTab extends StatelessWidget {
                 Text(
                   'Danger Zone',
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        color: palette.danger,
+                        color: palette.dangerText,
                       ),
                 ),
                 const SizedBox(height: 6),
@@ -248,7 +253,7 @@ class ProgressTab extends StatelessWidget {
                   child: OutlinedButton.icon(
                     onPressed: () => _confirmReset(context, store),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: palette.danger,
+                      foregroundColor: palette.dangerText,
                       side: BorderSide(
                         color: palette.danger.withValues(alpha: 0.6),
                       ),
@@ -340,22 +345,29 @@ class _ThemeChoiceButton extends StatelessWidget {
         onTap: onTap,
         child: Container(
           constraints: const BoxConstraints(minHeight: 48),
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(
                 icon,
                 size: 18,
-                color: selected ? palette.accent : palette.textSecondary,
+                color: selected ? palette.accentText : palette.textSecondary,
               ),
-              const SizedBox(width: AppSpacing.xs),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: selected ? palette.accent : palette.textPrimary,
+              const SizedBox(width: 6),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color:
+                          selected ? palette.accentText : palette.textPrimary,
+                    ),
+                  ),
                 ),
               ),
             ],

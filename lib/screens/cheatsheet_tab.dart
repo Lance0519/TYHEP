@@ -286,10 +286,10 @@ class _FilterPill extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Container(
-          constraints: BoxConstraints(minHeight: compact ? 32 : 40),
+          constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
           padding: EdgeInsets.symmetric(
             horizontal: compact ? 10 : AppSpacing.sm,
-            vertical: compact ? 4 : AppSpacing.xs,
+            vertical: compact ? 6 : AppSpacing.xs,
           ),
           alignment: Alignment.center,
           child: Text(
@@ -297,7 +297,7 @@ class _FilterPill extends StatelessWidget {
             style: TextStyle(
               fontSize: compact ? 12 : 13,
               fontWeight: FontWeight.w600,
-              color: selected ? palette.accent : palette.textSecondary,
+              color: selected ? palette.accentText : palette.textSecondary,
             ),
           ),
         ),

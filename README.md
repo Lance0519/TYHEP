@@ -6,7 +6,7 @@ An **offline-first Android study and quick-reference app** for **IT Support / He
 - **Native Android Performance:** Built with **Flutter 3.50.1 + Dart 3.14**, AOT-compiled native ARM64 machine code with Impeller rendering, dark launch splash (`#0D1117` incl. Android 12+ SplashScreen API), R8 code/resource shrinking, split-per-ABI APKs, and local SQLite persistence (`sqflite`).
 - **Field-Manual Design:** Flat 1px bordered high-contrast OLED dark-first UI (`#0D1117` canvas) with light mode toggle, monospace CLI reference blocks, 1-tap Copy & Bookmark, and `>=44dp` touch targets.
 
-## Curriculum Coverage (16 Lessons · 80 Quiz Questions · 42 CLI Commands)
+## Curriculum Coverage (16 Lessons · 80 Quiz Questions · 43 CLI Commands)
 
 | Track | Lessons |
 | --- | --- |
